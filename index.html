@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Trading-Floor — PERSONAL INTELLIGENCE A personal investment advisor on your phone.">
+<title>Trading-Floor — For the retail investor, by the retail investor.</title>
+<!-- 
+  VERCEL ANALYTICS SETUP:
+  1. In Vercel dashboard → your project → Analytics tab → Enable
+  2. The script below auto-activates — no npm package needed for plain HTML
+  3. npm + React import pattern (@vercel/analytics/next) is Next.js only
+-->
+<script>
+  // Vercel Web Analytics — vanilla JS inline init
+  window.va = window.va || function() { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<!-- Vercel Speed Insights — Core Web Vitals -->
+<script>
+  window.si = window.si || function() { (window.siq = window.siq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/speed-insights/script.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Geist:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ─────────────── RESET & BASE ─────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #07080a;
+  --bg2:      #0b0d0f;
+  --surface:  #0f1312;
+  --surface2: #131817;
+  --line:     #192420;
+  --line2:    #243830;
+  --green:    #00ff88;
+  --green2:   #00cc6a;
+  --glow:     rgba(0,255,136,0.12);
+  --glow2:    rgba(0,255,136,0.06);
+  --text:     #edeae4;
+  --muted:    #6b8278;
+  --faint:    #2e3e38;
+  --sans:     'Geist', sans-serif;
+  --mono:     'JetBrains Mono', monospace;
+  --ease:     cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* Grain overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0.35;
+}
+
+/* ─────────────── NAV ─────────────── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 900;
+  padding: 0 2.5rem;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background 0.3s ease, border-color 0.3s ease;
+  border-bottom: 1px solid transparent;
+}
+
+nav.scrolled {
+  background: rgba(7,8,10,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom-color: var(--line);
+}
+
+/* NAV LOGO */
+.nav-logo {
+  display: flex;
+  align-items: stretch;
+  height: 38px;
+  border: 1px solid var(--line2);
+  border-radius: 6px;
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.nav-logo-tf {
+  width: 46px;
+  background: #091710;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text);
+  border-right: 1px solid var(--line2);
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.nav-logo-name {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 14px;
+}
+
+.nav-logo-primary {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text);
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.nav-logo-slogan {
+  font-family: var(--mono);
+  font-size: 7px;
+  color: var(--green);
+  letter-spacing: 0.14em;
+  margin-top: 4px;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  list-style: none;
+}
+
+.nav-links a {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  text-decoration: none;
+  letter-spacing: 0.1em;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover { color: var(--text); }
+
+.nav-cta {
+  background: var(--green);
+  color: #07080a !important;
+  font-weight: 700 !important;
+  padding: 8px 18px;
+  border-radius: 5px;
+  transition: background 0.2s, transform 0.2s !important;
+}
+
+.nav-cta:hover {
+  background: #33ffaa !important;
+  transform: translateY(-1px);
+  color: #07080a !important;
+}
+
+/* ─────────────── SECTIONS ─────────────── */
+section { position: relative; }
+
+.container {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 2.5rem;
+}
+
+/* ─────────────── HERO ─────────────── */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding-top: 64px;
+  position: relative;
+  overflow: hidden;
+  background-image: url('/bull.jpg');
+  background-size: cover;
+  background-position: center 40%;
+}
+
+/* Dark gradient overlay so text stays readable */
+#hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, rgba(7,8,10,0.92) 0%, rgba(7,8,10,0.80) 45%, rgba(7,8,10,0.45) 75%, rgba(7,8,10,0.2) 100%),
+    linear-gradient(to bottom, rgba(7,8,10,0.4) 0%, transparent 40%, rgba(7,8,10,0.7) 100%);
+  z-index: 1;
+}
+
+.hero-inner {
+  padding: 5rem 0 4rem;
+  width: 100%;
+}
+
+.hero-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--green);
+  letter-spacing: 0.22em;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  animation: fadeUp 0.8s var(--ease) 0.2s forwards;
+}
+
+.hero-label::before {
+  content: '';
+  width: 20px;
+  height: 1px;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+
+.hero-headline {
+  font-size: clamp(42px, 7vw, 80px);
+  font-weight: 900;
+  line-height: 1.0;
+  letter-spacing: -0.04em;
+  color: var(--text);
+  margin-bottom: 1.5rem;
+  max-width: 900px;
+  opacity: 0;
+  animation: fadeUp 0.9s var(--ease) 0.35s forwards;
+}
+
+.hero-headline .accent { color: var(--green); }
+
+.hero-sub {
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--muted);
+  max-width: 580px;
+  margin-bottom: 2.5rem;
+  opacity: 0;
+  animation: fadeUp 0.9s var(--ease) 0.5s forwards;
+}
+
+.hero-sub strong { color: var(--text); font-weight: 600; }
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  opacity: 0;
+  animation: fadeUp 0.9s var(--ease) 0.65s forwards;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--green);
+  color: #07080a;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 15px;
+  padding: 14px 28px;
+  border-radius: 7px;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s var(--ease);
+  box-shadow: 0 0 30px rgba(0,255,136,0.2);
+  letter-spacing: -0.01em;
+}
+
+.btn-primary:hover {
+  background: #33ffaa;
+  transform: translateY(-2px);
+  box-shadow: 0 0 40px rgba(0,255,136,0.3);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 14px;
+  padding: 14px 24px;
+  border-radius: 7px;
+  text-decoration: none;
+  border: 1px solid var(--line2);
+  cursor: pointer;
+  transition: all 0.2s var(--ease);
+  letter-spacing: -0.01em;
+}
+
+.btn-secondary:hover {
+  border-color: var(--green);
+  color: var(--green);
+  background: var(--glow2);
+}
+
+.hero-scroll-hint {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--faint);
+  letter-spacing: 0.15em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  animation: fadeIn 1s ease 1.2s forwards;
+}
+
+.hero-scroll-hint::after {
+  content: '';
+  width: 1px;
+  height: 32px;
+  background: linear-gradient(to bottom, var(--faint), transparent);
+  animation: scrollLine 1.5s ease infinite;
+}
+
+/* ─────────────── STATS BAR ─────────────── */
+.stats-bar {
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 1.5rem 0;
+  overflow: hidden;
+}
+
+.stats-inner {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  text-align: center;
+}
+
+.stat-item {
+  padding: 0 2rem;
+  border-right: 1px solid var(--line);
+}
+
+.stat-item:last-child { border-right: none; }
+
+.stat-val {
+  font-family: var(--mono);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--green);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.stat-lbl {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* ─────────────── MISSION ─────────────── */
+#mission {
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+/* The image sits behind the right column window */
+.mission-image-window {
+  background-image: url("/floor.jpg");
+  background-size: cover;
+  background-position: 85% 5%;
+  min-height: 520px;
+}
+
+#mission .container {
+  position: relative;
+  z-index: 1;
+  padding: 0;
+  max-width: 100%;
+}
+
+.section-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--green);
+  letter-spacing: 0.22em;
+  margin-bottom: 1.2rem;
+  opacity: 0.85;
+}
+
+.mission-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  min-height: 520px;
+  align-items: stretch;
+}
+
+/* Left column — all content */
+.mission-content {
+  padding: 3rem 3rem 3rem 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.mission-content h2 {
+  font-size: clamp(26px, 3.5vw, 40px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  margin-bottom: 1.2rem;
+}
+
+.mission-content h2 em {
+  font-style: normal;
+  color: var(--green);
+}
+
+.mission-content p {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin-bottom: 0.9rem;
+}
+
+.mission-content p strong { color: var(--text); font-weight: 600; }
+
+.mission-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 1.4rem;
+}
+
+/* Glass cards — let image show through */
+.mission-card {
+  background: rgba(10,15,13,0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(36,56,48,0.6);
+  border-radius: 10px;
+  padding: 1.2rem 1.4rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.25s;
+}
+
+.mission-card:hover { border-color: var(--line2); }
+
+.mission-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, var(--green), transparent);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.mission-card:hover::before { opacity: 1; }
+
+.mission-card-num {
+  font-family: var(--mono);
+  font-size: 8px;
+  color: var(--green);
+  letter-spacing: 0.18em;
+  margin-bottom: 6px;
+  opacity: 0.9;
+}
+
+.mission-card h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.015em;
+  margin-bottom: 5px;
+}
+
+.mission-card p {
+  font-size: 12.5px;
+  line-height: 1.58;
+  color: var(--muted);
+}
+
+/* Right column — clear window to the image */
+.mission-image-window {
+  position: relative;
+}
+
+/* Gradient fade from left (dark) to transparent so sign shows */
+.mission-image-window::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    rgba(7,8,10,0.85) 0%,
+    rgba(7,8,10,0.2) 50%,
+    rgba(7,8,10,0.05) 100%
+  );
+  pointer-events: none;
+}
+
+/* Also a subtle top gradient so text reads over the sign area */
+.mission-image-window::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(7,8,10,0.0) 0%,
+    rgba(7,8,10,0.0) 70%,
+    rgba(7,8,10,0.5) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ─────────────── HOW IT WORKS ─────────────── */
+#how {
+  padding: 5rem 0;
+  background: var(--bg2);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+#how h2 {
+  font-size: clamp(26px, 3.5vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  margin-bottom: 3rem;
+}
+
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+
+.step-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1.5rem;
+  position: relative;
+  transition: border-color 0.25s, transform 0.25s;
+}
+
+.step-card:hover {
+  border-color: var(--line2);
+  transform: translateY(-4px);
+}
+
+.step-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--green);
+  background: var(--glow2);
+  border: 1px solid var(--line2);
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.step-card h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.01em;
+  margin-bottom: 8px;
+}
+
+.step-card p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* ─────────────── WAITLIST ─────────────── */
+#waitlist {
+  padding: 6rem 0;
+  position: relative;
+  overflow: hidden;
+  background-image: url('/wallst.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+#waitlist::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(7,8,10,0.88);
+  z-index: 1;
+}
+
+#waitlist .container {
+  position: relative;
+  z-index: 2;
+}
+
+.waitlist-inner {
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.waitlist-inner h2 {
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  color: var(--text);
+  margin-bottom: 1rem;
+  line-height: 1.05;
+}
+
+.waitlist-inner h2 em {
+  font-style: normal;
+  color: var(--green);
+}
+
+.waitlist-inner p {
+  font-size: 16px;
+  color: var(--muted);
+  line-height: 1.65;
+  margin-bottom: 2.5rem;
+}
+
+.waitlist-form {
+  background: var(--surface);
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+  padding: 2.5rem;
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+}
+
+.waitlist-form::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--green), transparent);
+  opacity: 0.3;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+
+.form-group label {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--green);
+  letter-spacing: 0.18em;
+  opacity: 0.85;
+}
+
+.form-group input,
+.form-group select {
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 12px 14px;
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s;
+  -webkit-appearance: none;
+}
+
+.form-group input::placeholder { color: var(--faint); }
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(0,255,136,0.08);
+}
+
+.form-group select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b8278' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+.form-group select option { background: #0f1312; }
+
+.form-submit {
+  width: 100%;
+  margin-top: 1rem;
+  background: var(--green);
+  color: #07080a;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 15px;
+  padding: 15px;
+  border-radius: 7px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s var(--ease);
+  letter-spacing: -0.01em;
+  box-shadow: 0 4px 20px rgba(0,255,136,0.2);
+}
+
+.form-submit:hover {
+  background: #33ffaa;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 28px rgba(0,255,136,0.3);
+}
+
+.form-meta {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--faint);
+  text-align: center;
+  margin-top: 1rem;
+  letter-spacing: 0.08em;
+  line-height: 1.6;
+}
+
+/* Counter */
+.waitlist-counter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 1.5rem;
+}
+
+.counter-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: pulse 2s infinite;
+}
+
+.counter-text {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+}
+
+.counter-text strong {
+  color: var(--green);
+  font-weight: 700;
+}
+
+/* Success state */
+.success-state {
+  display: none;
+  text-align: center;
+  padding: 2rem 0;
+}
+
+.success-state.show { display: block; }
+
+.success-check {
+  width: 60px;
+  height: 60px;
+  background: var(--glow2);
+  border: 1px solid var(--line2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.2rem;
+  color: var(--green);
+}
+
+.success-state h3 {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+}
+
+.success-state p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.success-state p strong { color: var(--green); }
+
+/* ─────────────── DEMO ACCESS ─────────────── */
+#demo {
+  padding: 5rem 0;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.demo-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: center;
+}
+
+.demo-left h2 {
+  font-size: clamp(24px, 3vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  margin-bottom: 1rem;
+  line-height: 1.1;
+}
+
+.demo-left p {
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.65;
+  margin-bottom: 1.5rem;
+}
+
+.demo-left p strong { color: var(--text); font-weight: 600; }
+
+.demo-note {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--faint);
+  letter-spacing: 0.08em;
+  margin-top: 1rem;
+  line-height: 1.6;
+}
+
+.demo-right {
+  background: var(--bg2);
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.demo-right::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--green), transparent);
+  opacity: 0.25;
+}
+
+.demo-feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.demo-feature:last-of-type { border-bottom: none; }
+
+.demo-feature-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--green);
+  flex-shrink: 0;
+  margin-top: 6px;
+}
+
+.demo-feature-text {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.demo-feature-text strong { color: var(--text); font-weight: 600; }
+
+/* ─────────────── PRESS & INVESTORS ─────────────── */
+#press {
+  padding: 5rem 0;
+  background: var(--bg);
+}
+
+.press-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+.press-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.press-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line2), transparent);
+}
+
+.press-card h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.01em;
+  margin-bottom: 6px;
+}
+
+.press-card p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 1.2rem;
+}
+
+.press-card p strong { color: var(--text); font-weight: 600; }
+
+.press-fact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.press-fact:last-of-type { border-bottom: none; }
+
+.press-fact::before {
+  content: '→';
+  color: var(--green);
+  font-family: var(--mono);
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.press-fact strong { color: var(--text); font-weight: 600; }
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: var(--green);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  padding: 10px 16px;
+  border-radius: 6px;
+  text-decoration: none;
+  border: 1px solid var(--line2);
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 1.2rem;
+}
+
+.btn-outline:hover {
+  background: var(--glow2);
+  border-color: var(--green);
+}
+
+/* ─────────────── FOOTER ─────────────── */
+footer {
+  background: var(--bg2);
+  border-top: 1px solid var(--line);
+  padding: 3rem 0 2rem;
+}
+
+.footer-inner {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 3rem;
+  margin-bottom: 2.5rem;
+}
+
+.footer-brand p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.65;
+  margin-top: 1rem;
+  max-width: 280px;
+}
+
+.footer-col h4 {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--green);
+  letter-spacing: 0.2em;
+  margin-bottom: 1rem;
+  opacity: 0.85;
+}
+
+.footer-col ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footer-col ul li a {
+  font-size: 13px;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.footer-col ul li a:hover { color: var(--text); }
+
+.footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.footer-bottom p {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--faint);
+  letter-spacing: 0.08em;
+  line-height: 1.7;
+}
+
+/* ─────────────── ANIMATIONS ─────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.5; transform: scale(0.85); }
+}
+
+@keyframes scrollLine {
+  0%   { opacity: 0; transform: scaleY(0); transform-origin: top; }
+  50%  { opacity: 1; transform: scaleY(1); transform-origin: top; }
+  100% { opacity: 0; transform: scaleY(1); transform-origin: bottom; }
+}
+
+/* Reveal on scroll */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Stagger children */
+.stagger > * {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+}
+
+.stagger.visible > *:nth-child(1) { opacity: 1; transform: none; transition-delay: 0s; }
+.stagger.visible > *:nth-child(2) { opacity: 1; transform: none; transition-delay: 0.1s; }
+.stagger.visible > *:nth-child(3) { opacity: 1; transform: none; transition-delay: 0.2s; }
+.stagger.visible > *:nth-child(4) { opacity: 1; transform: none; transition-delay: 0.3s; }
+
+/* ─────────────────────────────────────────
+   RESPONSIVE — TABLET (≤900px)
+───────────────────────────────────────── */
+@media (max-width: 900px) {
+
+  /* NAV */
+  nav { padding: 0 1.25rem; }
+  .nav-links { display: none; }
+  .nav-hamburger { display: flex; }
+
+  /* LAYOUT */
+  .container { padding: 0 1.25rem; }
+
+  /* HERO */
+  .hero-inner { padding: 4rem 0 3rem; }
+  .hero-headline { font-size: clamp(32px, 7vw, 52px); }
+  .hero-sub { font-size: 16px; max-width: 100%; }
+  .hero-actions { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+  .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
+
+  /* STATS */
+  .stats-inner { grid-template-columns: 1fr; }
+  .stat-item { border-right: none; border-bottom: 1px solid var(--line); padding: 1.2rem 0; }
+  .stat-item:last-child { border-bottom: none; }
+
+  /* MISSION */
+  .mission-layout { grid-template-columns: 1fr; }
+  .mission-image-window { min-height: 280px; order: -1; }
+  .mission-content { padding: 2.5rem 1.25rem; }
+
+  /* HOW IT WORKS */
+  #how { padding: 3.5rem 0; }
+  .steps-grid { grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  /* FEATURES */
+  #features > .container > div[style*="grid-template-columns:1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* WAITLIST */
+  .waitlist-inner { padding: 0 1rem; }
+  .form-row { grid-template-columns: 1fr; }
+  .waitlist-form { padding: 1.75rem 1.25rem; }
+
+  /* DEMO */
+  .demo-inner { grid-template-columns: 1fr; gap: 2rem; }
+  .demo-right { order: -1; }
+
+  /* DISCLOSURES */
+  #disclosures > .container > div[style*="grid-template-columns:1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+    gap: 1.5rem !important;
+  }
+
+  /* PRESS */
+  .press-grid { grid-template-columns: 1fr; }
+
+  /* FOOTER */
+  .footer-inner { grid-template-columns: 1fr; gap: 2rem; }
+  .footer-bottom { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+  .footer-bottom p:last-child { text-align: left; }
+}
+
+/* ─────────────────────────────────────────
+   RESPONSIVE — MOBILE (≤600px)
+───────────────────────────────────────── */
+@media (max-width: 600px) {
+
+  html { font-size: 15px; }
+
+  /* NAV */
+  nav { padding: 0 1rem; height: 56px; }
+  .nav-logo-tf { width: 38px; font-size: 12px; }
+  .nav-logo-primary { font-size: 12px; }
+  .nav-logo-slogan { font-size: 6px; letter-spacing: 0.1em; }
+
+  /* HERO */
+  .hero-inner { padding: 3rem 0 2.5rem; }
+  .hero-headline { font-size: clamp(28px, 9vw, 40px); letter-spacing: -0.025em; }
+  .hero-sub { font-size: 15px; line-height: 1.6; }
+  .hero-label { font-size: 9px; }
+  .hero-scroll-hint { display: none; }
+  #hero { background-position: 70% center; }
+
+  /* STATS */
+  .stat-val { font-size: 24px; }
+  .stat-lbl { font-size: 12px; }
+
+  /* SECTIONS */
+  #mission { padding: 0; }
+  .mission-content { padding: 2rem 1rem; }
+  .mission-content h2 { font-size: clamp(22px, 7vw, 32px); }
+  .mission-content p { font-size: 14px; }
+  .mission-image-window { min-height: 220px; }
+  .mission-card h3 { font-size: 14px; }
+  .mission-card p { font-size: 12px; }
+
+  #how { padding: 3rem 0; }
+  #how h2 { font-size: clamp(22px, 7vw, 32px); margin-bottom: 2rem; }
+  .steps-grid { grid-template-columns: 1fr; }
+  .step-card h3 { font-size: 15px; }
+  .step-card p { font-size: 13px; }
+
+  #waitlist { padding: 3.5rem 0; }
+  #waitlist h2 { font-size: clamp(26px, 8vw, 36px); }
+  #waitlist p { font-size: 14px; }
+  .waitlist-form { padding: 1.5rem 1rem; border-radius: 10px; }
+  .form-group input, .form-group select { font-size: 16px; } /* prevents iOS zoom */
+
+  #features { padding: 3rem 0; }
+  #features h2 { font-size: clamp(20px, 7vw, 30px); }
+
+  #demo { padding: 3rem 0; }
+  .demo-left h2 { font-size: clamp(20px, 7vw, 30px); }
+  .demo-left p { font-size: 14px; }
+  .demo-right { padding: 1.25rem; }
+
+  #disclosures { padding: 3rem 0; }
+  #press { padding: 3rem 0; }
+  .press-card { padding: 1.5rem; }
+  .press-card h3 { font-size: 15px; }
+
+  footer { padding: 2.5rem 0 1.5rem; }
+  .footer-inner { gap: 1.5rem; }
+  .footer-col { display: none; } /* collapse nav cols on mobile */
+  .footer-brand p { font-size: 12px; }
+
+  /* BUTTONS */
+  .btn-primary { font-size: 14px; padding: 13px 22px; }
+  .btn-secondary { font-size: 13px; padding: 12px 20px; }
+  .btn-outline { font-size: 10px; padding: 9px 13px; }
+
+  /* GURU MOCKUP */
+  .guru-wrap { flex-direction: column; gap: 1rem; }
+  .guru-phone { width: 160px; align-self: center; }
+  .guru-label-wrap { padding-left: 0; }
+  .guru-label-arrow { display: none; }
+
+  /* MODALS — full screen sheet from bottom */
+  #demo-modal > div:last-child,
+  #investor-modal > div:last-child {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    max-width: 100% !important;
+    border-radius: 14px 14px 0 0 !important;
+    max-height: 92vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #demo-modal,
+  #investor-modal {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+
+  /* HERO BACKGROUND — reposition on mobile for bull visibility */
+  #hero { background-position: 75% center; }
+
+  /* TICKER — simplify on mobile */
+  .hero-ticker-wrap { display: none; }
+  .hero-grid-wrap { display: none; }
+  .hero-horizon { display: none; }
+  .hero-bull-wrap { display: none; }
+}
+
+/* ─────────────────────────────────────────
+   RESPONSIVE — SMALL MOBILE (≤380px)
+───────────────────────────────────────── */
+@media (max-width: 380px) {
+  .hero-headline { font-size: 26px; }
+  .nav-logo-slogan { display: none; }
+  .waitlist-form { padding: 1.25rem 0.875rem; }
+}
+
+/* Touch — disable hover effects on touch devices */
+@media (hover: none) {
+  .step-card:hover { transform: none; }
+  .mission-card:hover { transform: none; }
+  .mission-card:hover::before { opacity: 0; }
+  .btn-primary:hover { transform: none; }
+  .btn-secondary:hover { background: transparent; }
+}
+
+/* ─────────────── HAMBURGER MENU ─────────────── */
+.nav-hamburger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  z-index: 950;
+}
+
+.nav-hamburger span {
+  display: block;
+  width: 22px;
+  height: 1.5px;
+  background: var(--text);
+  border-radius: 2px;
+  transition: all 0.3s var(--ease);
+  transform-origin: center;
+}
+
+.nav-hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+.nav-hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.nav-hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+/* Mobile nav overlay */
+.mobile-nav {
+  display: none;
+  position: fixed;
+  top: 56px;
+  left: 0; right: 0; bottom: 0;
+  background: rgba(7,8,10,0.98);
+  backdrop-filter: blur(16px);
+  z-index: 850;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 2rem;
+}
+
+.mobile-nav.open { display: flex; }
+
+.mobile-nav a {
+  font-family: var(--sans);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--muted);
+  text-decoration: none;
+  letter-spacing: -0.02em;
+  padding: 1rem 0;
+  width: 100%;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+  transition: color 0.2s;
+}
+
+.mobile-nav a:last-child { border-bottom: none; }
+.mobile-nav a:hover, .mobile-nav a:active { color: var(--green); }
+.mobile-nav a.mobile-cta {
+  color: var(--green);
+  font-size: 20px;
+  margin-top: 1rem;
+  border: 1px solid var(--line2);
+  border-radius: 8px;
+  padding: 1rem;
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-tf">TF</div>
+    <div class="nav-logo-name">
+      <div class="nav-logo-primary">Trading-Floor</div>
+      <div class="nav-logo-slogan">PERSONAL INTELLIGENCE</div>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#mission">About</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#demo">Demo</a></li>
+    <li><a href="#press">Investors</a></li>
+    <li><a href="#waitlist" class="nav-cta">Join Waitlist</a></li>
+  </ul>
+  <!-- Hamburger — mobile only -->
+  <button class="nav-hamburger" id="hamburger" aria-label="Open menu" onclick="toggleMobileNav()">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+</nav>
+
+<!-- MOBILE NAV OVERLAY -->
+<div class="mobile-nav" id="mobile-nav">
+  <a href="#mission"  onclick="closeMobileNav()">About</a>
+  <a href="#how"      onclick="closeMobileNav()">How It Works</a>
+  <a href="#demo"     onclick="closeMobileNav()">Demo</a>
+  <a href="#press"    onclick="closeMobileNav()">Investors</a>
+  <a href="#waitlist" onclick="closeMobileNav()" class="mobile-cta">Join Waitlist →</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="container" style="position:relative;z-index:2;">
+    <div class="hero-inner">
+      <div class="hero-label">Now in private beta</div>
+      <h1 class="hero-headline">
+        For the retail investor,<br>
+        by the retail investor.
+      </h1>
+      <p class="hero-sub">
+        Institutions have always had the intelligence advantage.
+        <strong>We're closing that gap</strong> — giving every retail investor
+        personalized research, live market analysis, and risk-aligned
+        recommendations built around their specific situation.
+        A personal investment advisor on your phone.
+      </p>
+      <div class="hero-actions">
+        <a href="#waitlist" class="btn-primary">
+          Join the waitlist
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a href="#demo" class="btn-secondary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          View demo
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll-hint" style="z-index:2;">SCROLL</div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="container">
+    <div class="stats-inner stagger">
+      <div class="stat-item">
+        <div class="stat-val">76M+</div>
+        <div class="stat-lbl">Retail investors in the US<br>completely underserved</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-val">$10B+</div>
+        <div class="stat-lbl">Annual brokerage fee market<br>built on misaligned incentives</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-val">0</div>
+        <div class="stat-lbl">Platforms delivering AI-personalized<br>investing intelligence at scale</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MISSION -->
+<section id="mission">
+  <div class="mission-layout">
+
+    <!-- LEFT: all text content -->
+    <div class="mission-content">
+      <div class="container" style="padding-right:0;">
+        <div class="section-label reveal">// OUR MISSION</div>
+        <h2 class="reveal">The intelligence gap between institutions and retail investors ends <em>here.</em></h2>
+        <p class="reveal">Every retail investor has access to the same execution platforms. None of them have what institutional traders take for granted — intelligence built around their specific goals, risk profile, and time horizon.</p>
+        <p class="reveal">They're making real financial decisions based on Reddit threads and CNBC segments. Not because they're not smart. <strong>Because the tools have never existed for them.</strong></p>
+        <p class="reveal">We built those tools. Trading-Floor gives every retail investor a shortcut and an unfair advantage — a personalized investment advisor that knows exactly who they are and what they're trying to do.</p>
+
+        <div class="mission-cards stagger">
+          <div class="mission-card">
+            <div class="mission-card-num">PROBLEM 01</div>
+            <h3>The information gap</h3>
+            <p>Institutional traders have access to personalized research, risk analysis, and market intelligence built around their specific situation. Retail investors have execution platforms. That's it.</p>
+          </div>
+          <div class="mission-card">
+            <div class="mission-card-num">PROBLEM 02</div>
+            <h3>The people who want to invest but haven't</h3>
+            <p>The barrier isn't money. It's time and knowledge. They don't know where to start and don't have hours to learn. We give them a shortcut — tell us who you are, we tell you where to invest.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Wall Street image window — sign visible -->
+    <div class="mission-image-window"></div>
+
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="container">
+    <div class="section-label reveal">// HOW IT WORKS</div>
+    <h2 class="reveal">Tell us who you are.<br>We tell you where to invest.</h2>
+    <div class="steps-grid stagger">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <h3>Profile</h3>
+        <p>Tell us your goals, risk tolerance, capital, and time horizon. We build a personalized investor archetype specific to you.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <h3>Picks</h3>
+        <p>Receive a personalized list of stocks matched to your exact profile — not a generic top-10 list, not what everyone else sees.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <h3>Intelligence</h3>
+        <p>Live market data, predictive technical analysis, and a risk score on every position. Know what you're getting into before you get in.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">04</div>
+        <h3>Execute</h3>
+        <p>Know if a trade fits your profile before you pull the trigger. Execution via our licensed clearing partner once we launch.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WAITLIST -->
+<section id="waitlist">
+  <div class="container">
+    <div class="waitlist-inner">
+      <div class="section-label" style="text-align:center; margin-bottom:1rem;">// GET EARLY ACCESS</div>
+      <h2>Be first on the<br><em>Trading Floor.</em></h2>
+      <p>We're in private beta. Founding members get guaranteed early access, input on the product, and priority positioning at launch.</p>
+
+      <div class="waitlist-form">
+        <div id="form-state">
+          <div class="form-row">
+            <div class="form-group">
+              <label>First Name</label>
+              <input type="text" id="fname" placeholder="Antonio" required>
+            </div>
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="email" id="email" placeholder="you@example.com" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Investing Experience</label>
+              <select id="exp" required>
+                <option value="">Select...</option>
+                <option value="new">Just getting started</option>
+                <option value="some">Some experience</option>
+                <option value="active">Active investor</option>
+                <option value="pro">Professional / advanced</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>How Did You Hear About Us?</label>
+              <select id="referral" required>
+                <option value="">Select...</option>
+                <option value="social">Social media</option>
+                <option value="friend">Friend or colleague</option>
+                <option value="search">Search engine</option>
+                <option value="news">News or press</option>
+                <option value="investor">Investor / VC network</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Regulatory updates opt-in -->
+          <div style="margin-top:0.8rem;padding:14px 16px;background:var(--bg2);border:1px solid var(--line);border-radius:7px;">
+            <label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer;">
+              <input type="checkbox" id="reg-updates" style="
+                width:18px;height:18px;margin-top:2px;
+                accent-color:var(--green);
+                flex-shrink:0;cursor:pointer;
+              ">
+              <div>
+                <div style="font-family:var(--mono);font-size:9px;color:var(--green);letter-spacing:0.16em;margin-bottom:4px;">STAY IN THE LOOP</div>
+                <div style="font-size:12.5px;color:var(--text);line-height:1.55;">Keep me updated on regulatory progress, licensing milestones, product development, and everything leading up to launch.</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5;">You'll be the first to know when we get licensed, when the platform goes live, and when your spot opens up.</div>
+              </div>
+            </label>
+          </div>
+
+          <button class="form-submit" onclick="handleWaitlist()">
+            Reserve My Spot →
+          </button>
+          <div class="form-meta">
+            // we never share your email &nbsp;·&nbsp; unsubscribe any time
+          </div>
+        </div>
+
+        <div class="success-state" id="success-state">
+          <div class="success-check">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <h3>You're on the list.</h3>
+          <p>Welcome aboard. We'll reach out the moment early access opens.<br>You're one of the first. That means something. <strong>See you on the floor.</strong></p>
+        </div>
+      </div>
+
+
+    </div>
+  </div>
+</section>
+
+<!-- ADVANCED FEATURES -->
+<section id="features" style="padding:5rem 0; background:var(--bg); border-top:1px solid var(--line);">
+  <div class="container">
+    <div class="section-label reveal">// PLATFORM FEATURES</div>
+    <h2 class="reveal" style="font-size:clamp(24px,3.5vw,38px);font-weight:800;letter-spacing:-0.03em;color:var(--text);margin-bottom:2.5rem;line-height:1.1;">Built for serious investors.<br>Simple enough for anyone.</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;" class="stagger">
+
+      <div class="step-card" style="padding:1.8rem;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem;">
+          <div class="step-num" style="width:32px;height:32px;font-size:14px;">⚖</div>
+          <h3 style="font-size:17px;">Portfolio Weighting</h3>
+        </div>
+        <p style="font-size:13px;color:var(--muted);line-height:1.65;">Every recommendation comes with a suggested portfolio weight — how much of your capital should go into each position based on your specific risk profile, time horizon, and existing holdings. Aggressive profiles receive concentrated high-conviction weights. Conservative profiles receive diversified, lower-volatility allocations. The weighting engine adjusts in real time as market conditions change, keeping your portfolio aligned to who you are as an investor, not who you were when you signed up.</p>
+      </div>
+
+      <div class="step-card" style="padding:1.8rem;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem;">
+          <div class="step-num" style="width:32px;height:32px;font-size:14px;">📊</div>
+          <h3 style="font-size:17px;">Historical Performance Testing</h3>
+        </div>
+        <p style="font-size:13px;color:var(--muted);line-height:1.65;">Before any recommendation is surfaced to a user, it was tested against historical price data. The platform analyzed how each stock pick would have performed across multiple market conditions — bull markets, corrections, high-volatility periods, and sector rotations — matched against investor profiles similar to the user receiving the recommendation. This process validated which recommendation patterns held up under real market history and which didn't, and that filtered output is what powers every pick on the platform today.</p>
+        <div style="margin-top:1rem;padding:10px 12px;background:var(--bg2);border:1px solid var(--line);border-radius:6px;">
+          <span style="font-family:var(--mono);font-size:9px;color:var(--green);letter-spacing:0.15em;">// IMPORTANT DISCLOSURE</span>
+          <p style="font-size:11px;color:var(--muted);margin-top:4px;line-height:1.55;">Past performance of historical testing does not guarantee future results. All investing involves risk including possible loss of principal.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- REGULATORY DISCLOSURES -->
+<section id="disclosures" style="padding:4rem 0;background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);">
+  <div class="container">
+    <div class="section-label reveal">// REGULATORY DISCLOSURES</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:1.5rem;" class="stagger">
+
+      <div>
+        <h3 style="font-size:13px;font-weight:700;color:var(--text);letter-spacing:-0.01em;margin-bottom:12px;">Registration &amp; Licensing Status</h3>
+        <p style="font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:10px;">Trading-Floor is currently following the required regulatory path to become a fully registered and legally compliant brokerage. The company is not yet registered as a broker-dealer with FINRA or the SEC, and is not yet registered as an Investment Adviser with the SEC or any state securities authority. Trading-Floor is actively working toward full dual registration as a broker-dealer (BD) and registered investment adviser (RIA).</p>
+        <p style="font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:10px;">Trading-Floor is actively following the required regulatory path to full broker-dealer (BD) and registered investment adviser (RIA) dual registration with the SEC and FINRA. Until all required registrations are in place, Trading-Floor will not execute securities transactions, provide individualized investment advice, or hold client funds.</p>
+        <p style="font-size:12px;color:var(--muted);line-height:1.7;">The current beta product is provided strictly for informational and demonstration purposes. Nothing on this platform constitutes a solicitation to buy or sell any security.</p>
+      </div>
+
+      <div>
+        <h3 style="font-size:13px;font-weight:700;color:var(--text);letter-spacing:-0.01em;margin-bottom:12px;">Investment Risk Disclosures</h3>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;">
+            <p style="font-family:var(--mono);font-size:8px;color:var(--green);letter-spacing:0.15em;margin-bottom:4px;">RISK OF LOSS</p>
+            <p style="font-size:11.5px;color:var(--muted);line-height:1.6;">All investing involves risk, including the possible loss of principal. The value of investments may fluctuate and investors may receive back less than they invest.</p>
+          </div>
+          <div style="padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;">
+            <p style="font-family:var(--mono);font-size:8px;color:var(--green);letter-spacing:0.15em;margin-bottom:4px;">NO GUARANTEE OF RETURNS</p>
+            <p style="font-size:11.5px;color:var(--muted);line-height:1.6;">Past performance, including the results of historical performance testing, is not indicative of future results. AI-generated recommendations are based on historical data and algorithms and do not guarantee any specific outcome.</p>
+          </div>
+          <div style="padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;">
+            <p style="font-family:var(--mono);font-size:8px;color:var(--green);letter-spacing:0.15em;margin-bottom:4px;">INFORMATIONAL USE ONLY</p>
+            <p style="font-size:11.5px;color:var(--muted);line-height:1.6;">Content generated by the Trading-Floor platform, including stock picks, portfolio weightings, risk scores, and market analysis, is provided for informational purposes only and does not constitute personalized investment advice, a recommendation to buy or sell any security, or an offer to provide investment advisory services.</p>
+          </div>
+          <div style="padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;">
+            <p style="font-family:var(--mono);font-size:8px;color:var(--green);letter-spacing:0.15em;margin-bottom:4px;">NO COMPENSATION FOR INFORMATION</p>
+            <p style="font-size:11.5px;color:var(--muted);line-height:1.6;">Trading-Floor does not receive compensation of any kind for any information, analysis, recommendations, or content provided on this platform. No fees are charged to users, no commissions are collected, and no payment-for-order-flow or third-party compensation arrangements exist. All content is provided entirely free of charge for research and informational purposes only, in support of the company's transition to a fully registered brokerage.</p>
+          </div>
+          <div style="padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;">
+            <p style="font-family:var(--mono);font-size:8px;color:var(--green);letter-spacing:0.15em;margin-bottom:4px;">RESEARCH &amp; DEMONSTRATION PURPOSE</p>
+            <p style="font-size:11.5px;color:var(--muted);line-height:1.6;">This platform exists solely to demonstrate the Trading-Floor product concept and to facilitate the company's regulatory transition to a fully registered and legally compliant brokerage. The platform is not currently operational as a brokerage and does not execute trades, hold client funds, or manage client portfolios.</p>
+          </div>
+          <div style="padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;">
+            <p style="font-family:var(--mono);font-size:8px;color:var(--green);letter-spacing:0.15em;margin-bottom:4px;">NOT FDIC OR SIPC INSURED</p>
+            <p style="font-size:11.5px;color:var(--muted);line-height:1.6;">Trading-Floor is not a bank. Securities products and services offered through Trading-Floor are not FDIC insured, are not bank deposits, carry no bank guarantee, and may lose value. Until SIPC membership is obtained, client assets are not covered by SIPC protection.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div style="margin-top:2rem;padding:1.2rem 1.5rem;background:var(--bg);border:1px solid var(--line2);border-radius:8px;border-left:2px solid var(--green);">
+      <p style="font-family:var(--mono);font-size:8px;color:var(--green);letter-spacing:0.18em;margin-bottom:8px;">// FULL REGULATORY DISCLAIMER</p>
+      <p style="font-size:11.5px;color:var(--muted);line-height:1.7;">Trading-Floor ("Trading-Floor") is a technology company currently following the required regulatory path to become a fully registered and legally compliant brokerage, including dual registration as a broker-dealer and registered investment adviser with the SEC and FINRA. This website and the Trading-Floor platform exist solely for research, demonstration, and educational purposes in support of that transition — not to provide investment advisory services or to solicit securities transactions.
+
+Trading-Floor does not provide any information, analysis, recommendations, or content in exchange for compensation of any kind. No fees are charged, no commissions are earned, and no payment-for-order-flow arrangements exist. All content on this platform is provided free of charge, strictly for informational and research purposes.
+
+Nothing on this website constitutes an offer or solicitation to buy or sell any security, or to provide investment advisory, brokerage, or financial planning services. Any information, analysis, or content generated by the Trading-Floor platform, including but not limited to stock picks, portfolio weightings, risk scores, historical performance testing results, and market commentary, is for informational and research purposes only and does not constitute personalized investment advice. Users should consult with a qualified, licensed financial professional before making any investment decisions. Trading-Floor does not guarantee the accuracy, completeness, or timeliness of any information on this platform. Market data is provided by third-party sources and may be subject to delays. This website does not constitute a private placement memorandum or offering document of any kind. This is not an offer to sell securities.</p>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO ACCESS -->
+<section id="demo">
+  <div class="container">
+    <div class="demo-inner">
+      <div class="demo-left reveal">
+        <div class="section-label">// BETA DEMO</div>
+        <h2>See the product.<br>Understand the advantage.</h2>
+        <p>Our private beta is live. The demo shows exactly what retail investors get when they use Trading-Floor — <strong>a full personalized investment analysis built around their profile in real time.</strong></p>
+        <p>Beta access is invitation-only and limited.</p>
+        <button onclick="openModal('demo-modal')" class="btn-primary" style="display:inline-flex;margin-top:0.5rem;border:none;cursor:pointer;">
+          Request Demo Access
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+        <div class="demo-note">// invite-only access &nbsp;·&nbsp; limited availability</div>
+      </div>
+      <div class="demo-right reveal">
+        <div class="demo-feature">
+          <div class="demo-feature-dot"></div>
+          <div class="demo-feature-text"><strong>Personalized investor profile</strong> — built from your risk questionnaire in seconds</div>
+        </div>
+        <div class="demo-feature">
+          <div class="demo-feature-dot"></div>
+          <div class="demo-feature-text"><strong>AI-generated stock picks</strong> — matched to your profile, not a generic list</div>
+        </div>
+        <div class="demo-feature">
+          <div class="demo-feature-dot"></div>
+          <div class="demo-feature-text"><strong>Live market data + analysis</strong> — real-time quotes, sparklines, predictive outlook</div>
+        </div>
+        <div class="demo-feature">
+          <div class="demo-feature-dot"></div>
+          <div class="demo-feature-text"><strong>Risk analyzer</strong> — score any trade against your profile before you commit</div>
+        </div>
+        <div class="demo-feature">
+          <div class="demo-feature-dot"></div>
+          <div class="demo-feature-text"><strong>Wild card picks</strong> — off-the-radar opportunities the algorithm surfaces for you specifically</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRESS & INVESTORS -->
+<section id="press">
+  <div class="container">
+    <div class="section-label reveal">// PRESS &amp; INVESTORS</div>
+    <div class="press-grid">
+
+      <div class="press-card reveal">
+        <div class="section-label">FOR INVESTORS</div>
+        <h3>Pre-seed round open.</h3>
+        <p>We're raising our pre-seed to get licensed and launch. Regulatory path confirmed. BaaS partners in conversation. Product validated.</p>
+        <div class="press-fact"><strong>Regulatory status:</strong> Actively pursuing BD + RIA registration</div>
+        <div class="press-fact"><strong>Licensing path:</strong> BD + RIA dual registration in progress</div>
+        <div class="press-fact"><strong>Stage:</strong> Pre-seed — raising now</div>
+        <div class="press-fact"><strong>Founded:</strong> 2026</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button onclick="downloadOnePager()" class="btn-outline" style="border:none;cursor:pointer;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            DOWNLOAD ONE-PAGER
+          </button>
+          <button onclick="openModal('investor-modal')" class="btn-outline" style="border:none;cursor:pointer;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            CONTACT US DIRECTLY
+          </button>
+        </div>
+      </div>
+
+      <div class="press-card reveal">
+        <div class="section-label">FOR PRESS &amp; MEDIA</div>
+        <h3>Building the future of retail investing.</h3>
+        <p>Trading-Floor is an investing platform built for the retail investor, by the retail investor — closing the information gap that has always existed between institutions and everyday investors.</p>
+        <div class="press-fact"><strong>Press inquiries:</strong> press@trading-floor.ai</div>
+        <div class="press-fact"><strong>Founder interviews:</strong> Available on request</div>
+        <div class="press-fact"><strong>Product demos:</strong> NDA required</div>
+        <a href="mailto:press@trading-floor.ai" class="btn-outline" style="display:inline-flex;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          PRESS CONTACT
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="#" class="nav-logo" style="display:inline-flex;">
+          <div class="nav-logo-tf">TF</div>
+          <div class="nav-logo-name">
+            <div class="nav-logo-primary">Trading-Floor</div>
+            <div class="nav-logo-slogan">PERSONAL INTELLIGENCE</div>
+          </div>
+        </a>
+        <p>Closing the information gap between institutions and the retail investor. A personal investment advisor on your phone.</p>
+      </div>
+      <div class="footer-col">
+        <h4>PRODUCT</h4>
+        <ul>
+          <li><a href="#mission">About</a></li>
+          <li><a href="#how">How It Works</a></li>
+          <li><a href="#demo">Beta Demo</a></li>
+          <li><a href="#waitlist">Join Waitlist</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>COMPANY</h4>
+        <ul>
+          <li><a href="#press">Investors</a></li>
+          <li><a href="mailto:press@trading-floor.ai">Press</a></li>
+          <li><a href="mailto:antonio@trading-floor.ai">Contact</a></li>
+          <li><a href="#disclosures">Regulatory Disclosures</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>
+        © 2026 Trading-Floor &nbsp;·&nbsp; All rights reserved<br>
+        Not an offer to sell securities. &nbsp;·&nbsp; Trading-Floor is not a registered broker-dealer or investment adviser.<br>
+        Registration applications pending. &nbsp;·&nbsp; For informational purposes only. &nbsp;·&nbsp; <a href="#disclosures" style="color:var(--green);text-decoration:none;">Full Disclosures ↓</a>
+      </p>
+      <p style="text-align:right;">
+        trading-floor.ai<br>
+        antonio@trading-floor.ai
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── NAV SCROLL ──
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 20);
+});
+
+// ── SCROLL REVEAL ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.reveal, .stagger').forEach(el => observer.observe(el));
+
+
+
+// ── WAITLIST FORM ──
+async function handleWaitlist() {
+  const fname = document.getElementById('fname').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const exp = document.getElementById('exp').value;
+  const referral = document.getElementById('referral').value;
+  const regUpdates = document.getElementById('reg-updates').checked;
+
+  if (!fname || !email || !exp || !referral) {
+    const fields = [
+      { id: 'fname', val: fname },
+      { id: 'email', val: email },
+      { id: 'exp', val: exp },
+      { id: 'referral', val: referral }
+    ];
+    fields.forEach(f => {
+      if (!f.val) {
+        const el = document.getElementById(f.id);
+        el.style.borderColor = '#ff4060';
+        el.style.boxShadow = '0 0 0 3px rgba(255,64,96,0.12)';
+        setTimeout(() => { el.style.borderColor = ''; el.style.boxShadow = ''; }, 2000);
+      }
+    });
+    return;
+  }
+
+  const btn = document.querySelector('.form-submit');
+  btn.textContent = 'Reserving your spot...';
+  btn.disabled = true;
+
+  try {
+    // Formspree endpoint — replace xbdwzakr with your form ID from formspree.io
+    const formData = new FormData();
+    formData.append('name', fname);
+    formData.append('email', email);
+    formData.append('experience', exp);
+    formData.append('referral', referral);
+    formData.append('regulatory_updates', regUpdates ? 'Yes' : 'No');
+    formData.append('_subject', 'New Trading-Floor waitlist signup — ' + fname);
+    formData.append('_replyto', email);
+
+    const res = await fetch('https://formspree.io/f/xbdwzakr', {
+      method: 'POST',
+      body: formData,
+      headers: { 'Accept': 'application/json' }
+    });
+    if (!res.ok) throw new Error('Request failed');
+    document.getElementById('form-state').style.display = 'none';
+    document.getElementById('success-state').classList.add('show');
+  } catch (err) {
+    btn.textContent = 'Reserve My Spot →';
+    btn.disabled = false;
+    btn.style.background = '#ff4060';
+    btn.textContent = 'Something went wrong — try again';
+    setTimeout(() => { btn.style.background = ''; btn.textContent = 'Reserve My Spot →'; }, 3000);
+  }
+
+
+}
+
+// Allow Enter key on form
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && document.activeElement.closest('.waitlist-form')) {
+    handleWaitlist();
+  }
+});
+
+// ── SMOOTH SCROLL ──
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function(e) {
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+
+// ── MOBILE NAV ──
+function toggleMobileNav() {
+  const hamburger = document.getElementById('hamburger');
+  const mobileNav = document.getElementById('mobile-nav');
+  const isOpen = mobileNav.classList.contains('open');
+  hamburger.classList.toggle('open', !isOpen);
+  mobileNav.classList.toggle('open', !isOpen);
+  document.body.style.overflow = isOpen ? '' : 'hidden';
+}
+
+function closeMobileNav() {
+  document.getElementById('hamburger').classList.remove('open');
+  document.getElementById('mobile-nav').classList.remove('open');
+  document.body.style.overflow = '';
+}
+</script>
+
+<!-- ── DEMO REQUEST MODAL ── -->
+<div id="demo-modal" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;padding:1.5rem;">
+  <div onclick="closeModal('demo-modal')" style="position:absolute;inset:0;background:rgba(7,8,10,0.88);backdrop-filter:blur(6px);"></div>
+  <div style="position:relative;z-index:1;background:#0f1312;border:1px solid #243830;border-radius:14px;padding:2.5rem;width:100%;max-width:480px;box-shadow:0 24px 80px rgba(0,0,0,0.6);">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;">
+      <div>
+        <div style="font-family:var(--mono);font-size:8px;color:var(--green);letter-spacing:0.22em;margin-bottom:8px;">// BETA ACCESS REQUEST</div>
+        <h3 style="font-size:22px;font-weight:800;color:var(--text);letter-spacing:-0.02em;margin:0;line-height:1.1;">Request Demo Access</h3>
+      </div>
+      <button onclick="closeModal('demo-modal')" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:20px;line-height:1;padding:4px;">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:1.5rem;">Beta access is invite-only and limited. We review every request personally and follow up within 48 hours.</p>
+    <div id="demo-form-state">
+      <div class="form-group" style="margin-bottom:0.8rem;">
+        <label style="font-family:var(--mono);font-size:8px;color:var(--green);letter-spacing:0.18em;display:block;margin-bottom:5px;">Full Name</label>
+        <input id="demo-name" type="text" placeholder="Your name" style="width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:7px;padding:11px 13px;font-family:var(--sans);font-size:14px;color:var(--text);outline:none;transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--green)'" onblur="this.style.borderColor=''">
+      </div>
+      <div class="form-group" style="margin-bottom:0.8rem;">
+        <label style="font-family:var(--mono);font-size:8px;color:var(--green);letter-spacing:0.18em;display:block;margin-bottom:5px;">Email Address</label>
+        <input id="demo-email" type="email" placeholder="you@example.com" style="width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:7px;padding:11px 13px;font-family:var(--sans);font-size:14px;color:var(--text);outline:none;transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--green)'" onblur="this.style.borderColor=''">
+      </div>
+      <div class="form-group" style="margin-bottom:0.8rem;">
+        <label style="font-family:var(--mono);font-size:8px;color:var(--green);letter-spacing:0.18em;display:block;margin-bottom:5px;">Role / Background</label>
+        <input id="demo-role" type="text" placeholder="e.g. Active investor, financial professional..." style="width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:7px;padding:11px 13px;font-family:var(--sans);font-size:14px;color:var(--text);outline:none;transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--green)'" onblur="this.style.borderColor=''">
+      </div>
+      <div class="form-group" style="margin-bottom:1.2rem;">
+        <label style="font-family:var(--mono);font-size:8px;color:var(--green);letter-spacing:0.18em;display:block;margin-bottom:5px;">Why Do You Want Access? <span style="color:var(--muted)">(optional)</span></label>
+        <textarea id="demo-message" rows="3" placeholder="Tell us a bit about what you're looking to do..." style="width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:7px;padding:11px 13px;font-family:var(--sans);font-size:14px;color:var(--text);outline:none;resize:vertical;transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--green)'" onblur="this.style.borderColor=''"></textarea>
+      </div>
+      <button onclick="submitDemo()" style="width:100%;background:var(--green);color:#07080a;font-family:var(--sans);font-weight:700;font-size:14px;padding:14px;border-radius:7px;border:none;cursor:pointer;transition:all 0.2s;" id="demo-btn">
+        Request Access →
+      </button>
+    </div>
+    <div id="demo-success" style="display:none;text-align:center;padding:1rem 0;">
+      <div style="font-size:36px;margin-bottom:12px;">✓</div>
+      <h4 style="font-size:18px;font-weight:800;color:var(--text);margin-bottom:8px;">Request received.</h4>
+      <p style="font-size:13px;color:var(--muted);line-height:1.6;">We'll review your request and get back to you within 48 hours. Check your inbox for a confirmation.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── INVESTOR CONTACT MODAL ── -->
+<div id="investor-modal" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;padding:1.5rem;">
+  <div onclick="closeModal('investor-modal')" style="position:absolute;inset:0;background:rgba(7,8,10,0.88);backdrop-filter:blur(6px);"></div>
+  <div style="position:relative;z-index:1;background:#0f1312;border:1px solid #243830;border-radius:14px;padding:2.5rem;width:100%;max-width:480px;box-shadow:0 24px 80px rgba(0,0,0,0.6);">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;">
+      <div>
+        <div style="font-family:var(--mono);font-size:8px;color:var(--green);letter-spacing:0.22em;margin-bottom:8px;">// INVESTOR RELATIONS</div>
+        <h3 style="font-size:22px;font-weight:800;color:var(--text);letter-spacing:-0.02em;margin:0;line-height:1.1;">Contact Us Directly</h3>
+      </div>
+      <button onclick="closeModal('investor-modal')" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:20px;line-height:1;padding:4px;">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:1.5rem;">We're raising our pre-seed. If you're interested in a conversation, fill this out and we'll get back to you directly.</p>
+    <div id="investor-form-state">
+      <div class="form-group" style="margin-bottom:0.8rem;">
+        <label style="font-family:var(--mono);font-size:8px;color:var(--green);letter-spacing:0.18em;display:block;margin-bottom:5px;">Full Name</label>
+        <input id="inv-name" type="text" placeholder="Your name" style="width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:7px;padding:11px 13px;font-family:var(--sans);font-size:14px;color:var(--text);outline:none;transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--green)'" onblur="this.style.borderColor=''">
+      </div>
+      <div class="form-group" style="margin-bottom:0.8rem;">
+        <label style="font-family:var(--mono);font-size:8px;color:var(--green);letter-spacing:0.18em;display:block;margin-bottom:5px;">Email Address</label>
+        <input id="inv-email" type="email" placeholder="you@firm.com" style="width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:7px;padding:11px 13px;font-family:var(--sans);font-size:14px;color:var(--text);outline:none;transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--green)'" onblur="this.style.borderColor=''">
+      </div>
+      <div class="form-group" style="margin-bottom:0.8rem;">
+        <label style="font-family:var(--mono);font-size:8px;color:var(--green);letter-spacing:0.18em;display:block;margin-bottom:5px;">Firm / Organization</label>
+        <input id="inv-firm" type="text" placeholder="Fund, firm, or organization" style="width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:7px;padding:11px 13px;font-family:var(--sans);font-size:14px;color:var(--text);outline:none;transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--green)'" onblur="this.style.borderColor=''">
+      </div>
+      <div class="form-group" style="margin-bottom:1.2rem;">
+        <label style="font-family:var(--mono);font-size:8px;color:var(--green);letter-spacing:0.18em;display:block;margin-bottom:5px;">Message <span style="color:var(--muted)">(optional)</span></label>
+        <textarea id="inv-message" rows="3" placeholder="What would you like to discuss?" style="width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:7px;padding:11px 13px;font-family:var(--sans);font-size:14px;color:var(--text);outline:none;resize:vertical;transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--green)'" onblur="this.style.borderColor=''"></textarea>
+      </div>
+      <button onclick="submitInvestor()" style="width:100%;background:var(--green);color:#07080a;font-family:var(--sans);font-weight:700;font-size:14px;padding:14px;border-radius:7px;border:none;cursor:pointer;transition:all 0.2s;" id="inv-btn">
+        Send Message →
+      </button>
+    </div>
+    <div id="investor-success" style="display:none;text-align:center;padding:1rem 0;">
+      <div style="font-size:36px;margin-bottom:12px;">✓</div>
+      <h4 style="font-size:18px;font-weight:800;color:var(--text);margin-bottom:8px;">Message sent.</h4>
+      <p style="font-size:13px;color:var(--muted);line-height:1.6;">Antonio will be in touch directly. Expect to hear back within 24 hours.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── MODAL SYSTEM ──
+function openModal(id) {
+  const modal = document.getElementById(id);
+  modal.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => modal.querySelector('input, textarea') && modal.querySelector('input, textarea').focus(), 100);
+}
+
+function closeModal(id) {
+  document.getElementById(id).style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    ['demo-modal','investor-modal'].forEach(closeModal);
+  }
+});
+
+// ── DEMO REQUEST ──
+function submitDemo() {
+  const name    = document.getElementById('demo-name').value.trim();
+  const email   = document.getElementById('demo-email').value.trim();
+  const role    = document.getElementById('demo-role').value.trim();
+  const message = document.getElementById('demo-message').value.trim();
+
+  if (!name || !email) {
+    ['demo-name','demo-email'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el.value.trim()) { el.style.borderColor = '#ff4060'; setTimeout(() => el.style.borderColor = '', 2000); }
+    });
+    return;
+  }
+
+  const subject = encodeURIComponent('Demo Access Request — ' + name);
+  const body = encodeURIComponent(
+    'Name: ' + name + '\n' +
+    'Email: ' + email + '\n' +
+    'Role: ' + (role || '—') + '\n\n' +
+    'Message:\n' + (message || '—')
+  );
+
+  window.location.href = 'mailto:antonio@trading-floor.ai?subject=' + subject + '&body=' + body;
+
+  setTimeout(() => {
+    document.getElementById('demo-form-state').style.display = 'none';
+    document.getElementById('demo-success').style.display = 'block';
+  }, 500);
+}
+
+// ── INVESTOR CONTACT ──
+function submitInvestor() {
+  const name    = document.getElementById('inv-name').value.trim();
+  const email   = document.getElementById('inv-email').value.trim();
+  const firm    = document.getElementById('inv-firm').value.trim();
+  const message = document.getElementById('inv-message').value.trim();
+
+  if (!name || !email) {
+    ['inv-name','inv-email'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el.value.trim()) { el.style.borderColor = '#ff4060'; setTimeout(() => el.style.borderColor = '', 2000); }
+    });
+    return;
+  }
+
+  const subject = encodeURIComponent('Investor Inquiry — ' + name + (firm ? ' (' + firm + ')' : ''));
+  const body = encodeURIComponent(
+    'Name: ' + name + '\n' +
+    'Email: ' + email + '\n' +
+    'Firm: ' + (firm || '—') + '\n\n' +
+    'Message:\n' + (message || '—')
+  );
+
+  window.location.href = 'mailto:antonio@trading-floor.ai?subject=' + subject + '&body=' + body;
+
+  setTimeout(() => {
+    document.getElementById('investor-form-state').style.display = 'none';
+    document.getElementById('investor-success').style.display = 'block';
+  }, 500);
+}
+
+// ── ONE-PAGER PDF DOWNLOAD ──
+function downloadOnePager() {
+  const a = document.createElement('a');
+  a.href = '/one-pager.pdf';
+  a.download = 'Trading-Floor-One-Pager.pdf';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+</script>
+
+</body>
+</html>
